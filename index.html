@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freedox - Free the Spider</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ================= HOME SCREEN ================= -->
+  <section id="homeScreen" class="screen home-screen">
+    <div class="home-card">
+      <div class="home-badge">MAZE ESCAPE &bull; STACK VISUALIZER</div>
+      <div class="home-spider-emblem" aria-hidden="true">
+        <svg viewBox="0 0 80 80" width="72" height="72">
+          <g stroke="#38bdf8" stroke-width="3" stroke-linecap="round" fill="none">
+            <path d="M28 36 L12 22 M26 42 L8 40 M28 48 L12 58 M31 52 L20 68" />
+            <path d="M52 36 L68 22 M54 42 L72 40 M52 48 L68 58 M49 52 L60 68" />
+          </g>
+          <ellipse cx="40" cy="46" rx="12" ry="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+          <circle cx="40" cy="29" r="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+          <circle cx="37" cy="27" r="2" fill="#22c55e" />
+          <circle cx="43" cy="27" r="2" fill="#22c55e" />
+        </svg>
+      </div>
+      <h1 class="home-title">FREEDOX</h1>
+      <p class="home-subtitle">Free the Spider</p>
+      <p class="home-story">
+        A tiny spider is trapped inside a dark labyrinth at start cell
+        <span class="pill pill-start">A</span> and must reach the golden exit at
+        <span class="pill pill-exit">B</span>. Guide the spider yourself using a
+        <strong>Stack</strong> (LIFO) memory trail, or watch the automated DFS solver backtrack out of dead ends.
+      </p>
+
+      <!-- Home Mode Selector -->
+      <div class="home-mode-box">
+        <span class="mode-selector-label">Game Mode</span>
+        <div class="mode-toggle-group" role="radiogroup" aria-label="Game Mode">
+          <label class="mode-option">
+            <input type="radio" name="gameMode" value="manual" checked />
+            <span>Play Manually</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="gameMode" value="auto" />
+            <span>Watch Auto Solver</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Home Main Menu -->
+      <nav class="home-menu" aria-label="Main Menu">
+        <button type="button" class="menu-btn menu-btn-primary" data-menu-action="new-game">
+          <span class="menu-btn-title">New Game</span>
+          <span class="menu-btn-desc">Start a fresh maze in the selected mode</span>
+        </button>
+        <button type="button" class="menu-btn" data-menu-action="saved">
+          <span class="menu-btn-title">Load Saved Maze</span>
+          <span class="menu-btn-desc">Open, rename, or delete saved mazes</span>
+        </button>
+        <button type="button" class="menu-btn" data-menu-action="editor">
+          <span class="menu-btn-title">Maze Editor</span>
+          <span class="menu-btn-desc">Build custom walls &amp; place A / B</span>
+        </button>
+        <button type="button" class="menu-btn" data-menu-action="records">
+          <span class="menu-btn-title">View Records</span>
+          <span class="menu-btn-desc">Game history &amp; performance stats</span>
+        </button>
+        <button type="button" class="menu-btn" data-menu-action="settings">
+          <span class="menu-btn-title">Settings</span>
+          <span class="menu-btn-desc">Stack type, grid size &amp; speed</span>
+        </button>
+        <button type="button" class="menu-btn" data-menu-action="tests">
+          <span class="menu-btn-title">Test Cases</span>
+          <span class="menu-btn-desc">Run automated solver &amp; stack suite</span>
+        </button>
+        <button type="button" class="menu-btn menu-btn-exit" data-menu-action="exit">
+          <span class="menu-btn-title">Exit</span>
+          <span class="menu-btn-desc">Close current session</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Exit Confirmation / Goodbye Card -->
+    <div id="exitScreenCard" class="home-card hidden">
+      <div class="home-badge">SESSION ENDED</div>
+      <h2 class="home-title exit-title">FREEDOX</h2>
+      <p class="home-story">
+        Thanks for playing <strong>Freedox - Free the Spider</strong>! Your saved mazes and game
+        history remain stored locally in this browser.
+      </p>
+      <button id="reenterAppBtn" type="button" class="btn btn-hero">Return to Main Menu</button>
+    </div>
+  </section>
+
+  <!-- ================= IN-GAME APP SHELL ================= -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Left Sidebar Menu -->
+    <aside class="sidebar" aria-label="In-Game Sidebar Menu">
+      <div class="sidebar-brand">
+        <span class="sidebar-logo">FREEDOX</span>
+        <span class="sidebar-sub">Free the Spider</span>
+      </div>
+
+      <!-- In-Game Mode Selector -->
+      <div class="sidebar-mode-box">
+        <span class="mode-selector-label">Mode</span>
+        <div class="mode-toggle-group mode-toggle-vertical" role="radiogroup" aria-label="In-Game Mode">
+          <label class="mode-option">
+            <input type="radio" name="gameMode" value="manual" checked />
+            <span>Play Manually</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="gameMode" value="auto" />
+            <span>Watch Auto Solver</span>
+          </label>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item" data-menu-action="new-game">New Game</button>
+        <button type="button" class="nav-item" data-menu-action="saved">Load Saved Maze</button>
+        <button type="button" class="nav-item" data-menu-action="editor">Maze Editor</button>
+        <button type="button" class="nav-item" data-menu-action="records">View Records</button>
+        <button type="button" class="nav-item" data-menu-action="settings">Settings</button>
+        <button type="button" class="nav-item" data-menu-action="tests">Test Cases</button>
+        <div class="nav-divider"></div>
+        <button type="button" class="nav-item nav-item-exit" data-menu-action="exit">Exit</button>
+      </nav>
+
+      <div class="sidebar-status">
+        <div class="sidebar-status-row">
+          <span>Active Mode</span>
+          <strong id="sidebarModeName">Manual</strong>
+        </div>
+        <div class="sidebar-status-row">
+          <span>Active Stack</span>
+          <strong id="sidebarStackName">ArrayStack</strong>
+        </div>
+        <div class="sidebar-status-row">
+          <span>Grid Size</span>
+          <strong id="sidebarGridSize">10 &times; 10</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Views -->
+    <main class="main-content">
+      <!-- ========== VIEW 1: PLAY GAME ========== -->
+      <section id="viewPlay" class="view-section">
+        <header class="view-header">
+          <div>
+            <h2 class="view-title" id="playMazeTitle">Random Maze (10 &times; 10)</h2>
+            <p class="view-subtitle" id="playModeSubtitle">Manual Mode &mdash; Navigate from A to B using the Stack.</p>
+          </div>
+          <div class="header-actions">
+            <div class="quick-save-group">
+              <input
+                id="quickSaveNameInput"
+                type="text"
+                class="text-input text-input-sm"
+                placeholder="Maze name..."
+                maxlength="32"
+              />
+              <button id="quickSaveMazeBtn" type="button" class="btn btn-step btn-sm">Save Maze</button>
+            </div>
+            <button id="newRandomMazeBtn" type="button" class="btn btn-secondary btn-sm">New Random Maze</button>
+          </div>
+        </header>
+
+        <div class="play-grid">
+          <div class="maze-column">
+            <div class="controls-panel">
+              <!-- Manual Mode Controls -->
+              <div id="manualControlsGroup" class="playback-buttons">
+                <button id="undoBtn" type="button" class="btn btn-pause">Undo / Backtrack</button>
+                <button id="hintBtn" type="button" class="btn btn-step">Hint</button>
+                <button id="solveForMeBtn" type="button" class="btn btn-play">Solve for me</button>
+              </div>
+
+              <!-- Auto Solver Controls -->
+              <div id="autoControlsGroup" class="auto-controls-wrap hidden">
+                <div class="playback-buttons">
+                  <button id="playBtn" type="button" class="btn btn-play">Start / Play</button>
+                  <button id="pauseBtn" type="button" class="btn btn-pause" disabled>Pause</button>
+                  <button id="stepBtn" type="button" class="btn btn-step">Step</button>
+                </div>
+
+                <div class="speed-control">
+                  <label class="speed-label" for="speedSlider">
+                    Speed: <strong id="speedLabel">Normal</strong>
+                  </label>
+                  <div class="speed-slider-row">
+                    <span class="speed-bound">Slow</span>
+                    <input id="speedSlider" type="range" min="1" max="100" value="60" />
+                    <span class="speed-bound">Fast</span>
+                  </div>
+                </div>
+              </div>
+
+              <button id="resetBtn" type="button" class="btn btn-secondary">Reset</button>
+            </div>
+
+            <div id="manualInstructionLine" class="instruction-bar">
+              Use Arrow Keys / WASD to move, Backspace to go back (or tap an adjacent open cell)
+            </div>
+
+            <div class="canvas-panel">
+              <div class="canvas-stage" id="playCanvasStage">
+                <canvas id="mazeCanvas" width="560" height="560"></canvas>
+                <canvas id="confettiCanvas" class="confetti-canvas hidden" width="560" height="560"></canvas>
+
+                <!-- Victory / No-Solution Overlay -->
+                <div id="victoryOverlay" class="victory-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+                  <div class="victory-card" id="victoryCard">
+                    <div class="victory-badge" id="victoryBadge">ESCAPE COMPLETE</div>
+                    <h2 id="victoryTitle" class="victory-title">Spider is FREE!</h2>
+                    <p class="victory-sub" id="victorySub">The spider navigated the maze from A to B using the stack.</p>
+
+                    <div class="victory-stats">
+                      <div class="v-stat">
+                        <span class="v-stat-label">Total Moves</span>
+                        <span class="v-stat-value" id="victoryMoves">0</span>
+                      </div>
+                      <div class="v-stat">
+                        <span class="v-stat-label">Dead Ends Popped</span>
+                        <span class="v-stat-value" id="victoryDeadEnds">0</span>
+                      </div>
+                      <div class="v-stat">
+                        <span class="v-stat-label">Path Length</span>
+                        <span class="v-stat-value" id="victoryPathLen">0</span>
+                      </div>
+                    </div>
+
+                    <div class="victory-path-box" id="victoryPathBox">
+                      <span class="victory-path-label">Final Path (A &rarr; B)</span>
+                      <div id="victoryPathList" class="victory-path-list"></div>
+                    </div>
+
+                    <div class="victory-actions">
+                      <button id="victoryNewMazeBtn" type="button" class="btn btn-hero btn-sm-hero">New Maze</button>
+                      <button id="victoryReplayBtn" type="button" class="btn btn-secondary">Replay Maze</button>
+                      <button id="victoryCloseBtn" type="button" class="btn btn-ghost">View Board</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="legend">
+                <span class="legend-item"><span class="swatch swatch-start"></span>Start A</span>
+                <span class="legend-item"><span class="swatch swatch-exit"></span>Exit B</span>
+                <span class="legend-item"><span class="swatch swatch-path"></span>Stack Path</span>
+                <span class="legend-item"><span class="swatch swatch-dead"></span>Dead End</span>
+                <span class="legend-item"><span class="swatch swatch-unvisited"></span>Unvisited</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: STACK Side Panel -->
+          <aside class="stack-panel" aria-label="Stack Visualization Panel">
+            <div class="panel-header">
+              <h2>STACK</h2>
+              <span id="activeImplBadge" class="impl-badge">ArrayStack</span>
+            </div>
+
+            <div class="counters-grid">
+              <div class="counter-box">
+                <span class="counter-label">Stack Size</span>
+                <span class="counter-value" id="statStackSize">1</span>
+              </div>
+              <div class="counter-box">
+                <span class="counter-label">Total Moves</span>
+                <span class="counter-value" id="statTotalMoves">0</span>
+              </div>
+              <div class="counter-box">
+                <span class="counter-label">Dead Ends</span>
+                <span class="counter-value counter-red" id="statDeadEnds">0</span>
+              </div>
+              <div class="counter-box">
+                <span class="counter-label">Mode</span>
+                <span class="counter-value counter-accent" id="statImplShort">Array</span>
+              </div>
+            </div>
+
+            <div class="stack-visual-section">
+              <div class="section-caption">
+                <span>Stack Frames</span>
+                <span class="caption-hint">TOP &uarr;</span>
+              </div>
+              <div id="stackList" class="stack-list" aria-live="polite"></div>
+            </div>
+
+            <div class="log-section">
+              <div class="section-caption">
+                <span>Operation Log</span>
+                <span class="caption-hint" id="logCount">0 ops</span>
+              </div>
+              <ul id="opLogList" class="op-log-list"></ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ========== VIEW 2: LOAD SAVED MAZE ========== -->
+      <section id="viewSaved" class="view-section hidden">
+        <header class="view-header">
+          <div>
+            <h2 class="view-title">Saved Mazes</h2>
+            <p class="view-subtitle">Load, edit, rename, or delete mazes saved in localStorage.</p>
+          </div>
+          <button id="savedGoEditorBtn" type="button" class="btn btn-play btn-sm">+ Create Custom Maze</button>
+        </header>
+
+        <div id="savedMazesContainer" class="saved-grid"></div>
+      </section>
+
+      <!-- ========== VIEW 3: MAZE EDITOR ========== -->
+      <section id="viewEditor" class="view-section hidden">
+        <header class="view-header">
+          <div>
+            <h2 class="view-title">Maze Editor</h2>
+            <p class="view-subtitle">Click between cells to toggle walls, or relocate Start A and Exit B.</p>
+          </div>
+          <div id="editorPathBadge" class="path-badge path-valid">Path A &rarr; B Valid</div>
+        </header>
+
+        <div class="editor-grid">
+          <div class="canvas-panel">
+            <div class="canvas-stage editor-stage">
+              <canvas id="editorCanvas" width="560" height="560"></canvas>
+            </div>
+            <p class="editor-hint">Tip: Hover near any inner cell border and click to add/remove a wall.</p>
+          </div>
+
+          <aside class="editor-sidebar">
+            <div class="editor-card">
+              <label class="field-label" for="editorMazeNameInput">Maze Name</label>
+              <input
+                id="editorMazeNameInput"
+                type="text"
+                class="text-input"
+                placeholder="e.g. Spiral Trap"
+                maxlength="32"
+              />
+            </div>
+
+            <div class="editor-card">
+              <label class="field-label" for="editorSizeInput">
+                Grid Size: <strong id="editorSizeLabel">10 &times; 10</strong>
+              </label>
+              <input id="editorSizeInput" type="range" min="5" max="20" step="1" value="10" />
+            </div>
+
+            <div class="editor-card">
+              <span class="field-label">Editor Tool</span>
+              <div class="tool-buttons">
+                <button type="button" class="btn tool-btn active" data-editor-tool="wall">Toggle Walls</button>
+                <button type="button" class="btn tool-btn" data-editor-tool="start">Move Start A</button>
+                <button type="button" class="btn tool-btn" data-editor-tool="exit">Move Exit B</button>
+              </div>
+            </div>
+
+            <div class="editor-card">
+              <span class="field-label">Maze Templates</span>
+              <div class="tool-buttons">
+                <button id="editorOpenGridBtn" type="button" class="btn btn-secondary">Clear Walls</button>
+                <button id="editorRandomBtn" type="button" class="btn btn-secondary">Randomize</button>
+                <button id="editorResetBtn" type="button" class="btn btn-secondary">Reset Maze</button>
+              </div>
+            </div>
+
+            <div class="editor-actions">
+              <button id="editorSaveBtn" type="button" class="btn btn-play">Save Maze</button>
+              <button id="editorPlayBtn" type="button" class="btn btn-step">Play This Maze</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ========== VIEW 4: VIEW RECORDS (GAME HISTORY) ========== -->
+      <section id="viewRecords" class="view-section hidden">
+        <header class="view-header">
+          <div>
+            <h2 class="view-title">Game History &amp; Records</h2>
+            <p class="view-subtitle">Completed escape runs stored in localStorage.</p>
+          </div>
+          <button id="clearHistoryBtn" type="button" class="btn btn-danger btn-sm">Clear All History</button>
+        </header>
+
+        <div class="records-summary" id="recordsSummary"></div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Maze Name</th>
+                  <th>Size</th>
+                  <th>Mode</th>
+                  <th>Stack Type</th>
+                  <th>Total Moves</th>
+                  <th>Dead Ends</th>
+                  <th>Path Len</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+          <p id="historyEmptyMsg" class="empty-msg hidden">No game records yet. Complete a maze to record your run!</p>
+        </div>
+      </section>
+
+      <!-- ========== VIEW 5: SETTINGS ========== -->
+      <section id="viewSettings" class="view-section hidden">
+        <header class="view-header">
+          <div>
+            <h2 class="view-title">Settings</h2>
+            <p class="view-subtitle">Configure the Stack implementation, grid size, and animation speed.</p>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>Stack Implementation</h3>
+            <p class="settings-desc">
+              Choose whether the solver stores its path in a fixed-size <strong>ArrayStack</strong>
+              (index-based <code>top</code>) or a dynamic <strong>LinkedStack</strong> (singly linked list <code>head</code>).
+            </p>
+            <div class="toggle-group" role="radiogroup" aria-label="Stack implementation">
+              <label class="toggle-option">
+                <input type="radio" name="stackType" value="array" checked />
+                <span>ArrayStack</span>
+              </label>
+              <label class="toggle-option">
+                <input type="radio" name="stackType" value="linked" />
+                <span>LinkedStack</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3>Default Maze Grid Size</h3>
+            <p class="settings-desc">Applies to New Game random mazes (5 &times; 5 up to 20 &times; 20).</p>
+            <div class="range-row">
+              <input id="gridSizeInput" type="range" min="5" max="20" step="1" value="10" />
+              <strong id="gridSizeLabel">10 &times; 10</strong>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3>Animation Speed</h3>
+            <p class="settings-desc">Controls how fast the spider steps through corridors in Auto Solver mode.</p>
+            <div class="range-row">
+              <input id="settingsSpeedSlider" type="range" min="1" max="100" value="60" />
+              <strong id="settingsSpeedLabel">Normal</strong>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3>Stack Error Diagnostics</h3>
+            <p class="settings-desc">
+              Verify live error handling for ArrayStack overflow and empty-stack pop guards.
+            </p>
+            <div class="diag-buttons">
+              <button id="testOverflowBtn" type="button" class="btn btn-secondary btn-sm">Trigger Array Overflow</button>
+              <button id="testEmptyPopBtn" type="button" class="btn btn-secondary btn-sm">Trigger Empty Pop</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW 6: TEST CASES ========== -->
+      <section id="viewTests" class="view-section hidden">
+        <header class="view-header">
+          <div>
+            <h2 class="view-title">Automated Test Cases</h2>
+            <p class="view-subtitle">Runs 7 automated verification tests across maze sizes, edge cases, and both stacks.</p>
+          </div>
+          <button id="runTestsBtn" type="button" class="btn btn-play">Run All Tests</button>
+        </header>
+
+        <div id="testsSummaryBanner" class="tests-banner">Click "Run All Tests" to execute the suite.</div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Test Case</th>
+                  <th>Maze Size</th>
+                  <th>Stack Type</th>
+                  <th>Moves</th>
+                  <th>Dead Ends</th>
+                  <th>Path Len</th>
+                  <th>Result</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="testsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="stack.js"></script>
+  <script src="maze.js"></script>
+  <script src="solver.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
